@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise AI Loan Approval</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo-icon"></div>
+            <span>FinPredict AI</span>
+        </div>
+        <div class="nav-links">
+            <span class="badge status-badge">● Systems Online</span>
+            <span class="badge accuracy-badge">LR: 81% | RF: 84%</span>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <!-- Form Section -->
+        <form id="loanForm" class="left-panel">
+            <div class="card form-card">
+                <div class="card-header">
+                    <h2>Applicant Profile</h2>
+                    <p class="subtitle">Enter financial data for instant AI evaluation</p>
+                </div>
+                
+                <div class="compact-grid">
+                    <!-- Row 1 -->
+                    <div class="input-group">
+                        <label>Gender</label>
+                        <select name="Gender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Marital Status</label>
+                        <select name="Married">
+                            <option value="Yes">Married</option>
+                            <option value="No">Single</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Dependents</label>
+                        <select name="Dependents">
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3+">3+</option>
+                        </select>
+                    </div>
+
+                    <!-- Row 2 -->
+                    <div class="input-group">
+                        <label>Education</label>
+                        <select name="Education">
+                            <option value="Graduate">Graduate</option>
+                            <option value="Not Graduate">Not Graduate</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Employment</label>
+                        <select name="Self_Employed">
+                            <option value="No">Salaried</option>
+                            <option value="Yes">Self Employed</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Credit History</label>
+                        <select name="Credit_History">
+                            <option value="1.0">Good (1.0)</option>
+                            <option value="0.0">Bad (0.0)</option>
+                        </select>
+                    </div>
+
+                    <!-- Row 3 -->
+                    <div class="input-group">
+                        <label>App. Income (₹)</label>
+                        <input type="number" name="ApplicantIncome" value="50000">
+                    </div>
+                    <div class="input-group">
+                        <label>Co-App. Income (₹)</label>
+                        <input type="number" name="CoapplicantIncome" value="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Property Area</label>
+                        <select name="Property_Area">
+                            <option value="Urban">Urban</option>
+                            <option value="Semiurban">Semi-Urban</option>
+                            <option value="Rural">Rural</option>
+                        </select>
+                    </div>
+
+                    <!-- Row 4 -->
+                    <div class="input-group">
+                        <label>Loan Amount (k₹)</label>
+                        <input type="number" name="LoanAmount" value="1500">
+                    </div>
+                    <div class="input-group">
+                        <label>Loan Term (Days)</label>
+                        <input type="number" name="Loan_Amount_Term" value="360">
+                    </div>
+                    <div class="input-group action-group">
+                        <button type="submit" class="submit-btn" id="submitBtn">
+                            <span class="btn-text">Run Evaluation</span>
+                            <div class="loader" id="btnLoader" style="display: none;"></div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tips Section to fill space -->
+                <div class="tips-box">
+                    <h3>💡 Pro Tips to Increase Approval Odds</h3>
+                    <ul>
+                        <li><strong>Credit History:</strong> Maintaining a "Good (1.0)" credit history is the strongest predictor of approval.</li>
+                        <li><strong>Income Ratio:</strong> Ensure your loan amount is proportionate to your combined applicant and co-applicant income.</li>
+                        <li><strong>Loan Term:</strong> Opting for standard terms (like 360 days) often yields higher approval rates from our Random Forest model.</li>
+                    </ul>
+                </div>
+            </div>
+        </form>
+
+        <!-- Right Section: Results & Info -->
+        <div class="right-panel">
+            
+            <div class="card results-card" id="resultsCard">
+                <div class="card-header">
+                    <h2>AI Verdict</h2>
+                </div>
+                
+                <!-- Overall Consensus -->
+                <div class="overall-verdict" id="overallVerdict" style="display: none;">
+                    <span class="overall-label">Final Decision</span>
+                    <h3 class="overall-decision" id="overallDecisionText">--</h3>
+                    <p class="overall-subtext">Consensus Confidence: <span id="overallConfidenceText">--</span></p>
+                </div>
+                
+                <div class="model-result" id="lrResult">
+                    <div class="model-header">
+                        <div class="title-group">
+                            <span class="icon">L</span>
+                            <h3>Logistic Regression</h3>
+                        </div>
+                        <span class="decision badge">Pending</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: 0%"></div>
+                    </div>
+                    <p class="prob-text">Probability: <span class="val">--%</span></p>
+                </div>
+
+                <div class="model-result" id="rfResult">
+                    <div class="model-header">
+                        <div class="title-group">
+                            <span class="icon">R</span>
+                            <h3>Random Forest</h3>
+                        </div>
+                        <span class="decision badge">Pending</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: 0%"></div>
+                    </div>
+                    <p class="prob-text">Probability: <span class="val">--%</span></p>
+                </div>
+            </div>
+
+            <div class="card tutorial-card">
+                <div class="card-header">
+                    <h2>How It Works</h2>
+                </div>
+                <div class="tutorial-item">
+                    <span class="mini-icon">⚡</span>
+                    <p><strong>Logistic Regression:</strong> Fast, linear statistical analysis based on weighted risk factors.</p>
+                </div>
+                <div class="tutorial-item">
+                    <span class="mini-icon">🌳</span>
+                    <p><strong>Random Forest:</strong> Complex non-linear pattern matching using hundreds of decision trees.</p>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
