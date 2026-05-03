@@ -3,188 +3,649 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enterprise AI Loan Approval</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/styles.css">
+    <title>LoanSense AI — ML Loan Approval System</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:wght@700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e1a;
+            --surface: #111827;
+            --surface2: #1a2235;
+            --border: #1e2d45;
+            --accent: #3b82f6;
+            --accent2: #8b5cf6;
+            --accent-glow: rgba(59,130,246,0.15);
+            --green: #10b981;
+            --green-bg: rgba(16,185,129,0.08);
+            --red: #f43f5e;
+            --red-bg: rgba(244,63,94,0.08);
+            --text: #f1f5f9;
+            --muted: #64748b;
+            --muted2: #94a3b8;
+            --font: 'DM Sans', sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(rgba(59,130,246,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59,130,246,0.025) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none; z-index: 0;
+        }
+
+        nav {
+            position: sticky; top: 0; z-index: 100;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 2rem; height: 56px;
+            background: rgba(10,14,26,0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            display: flex; align-items: center; gap: 0.6rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem; color: var(--text);
+        }
+        .logo-dot {
+            width: 10px; height: 10px;
+            background: var(--accent); border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        .nav-right { display: flex; gap: 0.75rem; align-items: center; }
+        .chip {
+            padding: 0.2rem 0.7rem; border-radius: 20px;
+            font-size: 0.68rem; font-weight: 600; font-family: var(--mono);
+            border: 1px solid;
+        }
+        .chip.green { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+        .chip.blue { border-color: var(--border); color: var(--muted2); background: var(--surface); }
+
+        .wrapper {
+            position: relative; z-index: 1;
+            max-width: 1300px; margin: 0 auto; padding: 1.5rem;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            grid-template-rows: auto auto;
+            gap: 1.25rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px; padding: 1.5rem;
+            position: relative; overflow: hidden;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(59,130,246,0.25), transparent);
+        }
+
+        .card-label {
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 1.5px;
+            text-transform: uppercase; color: var(--muted); font-family: var(--mono);
+            margin-bottom: 1.25rem;
+        }
+        .card-label span { color: var(--accent); }
+
+        .form-card { grid-column: 1; grid-row: 1 / 3; }
+        .results-card { grid-column: 2; grid-row: 1; }
+        .ml-card { grid-column: 2; grid-row: 2; }
+
+        .sec-sep {
+            font-size: 0.6rem; font-weight: 700; letter-spacing: 1.5px;
+            text-transform: uppercase; color: var(--muted); font-family: var(--mono);
+            margin: 1.25rem 0 0.75rem;
+            display: flex; align-items: center; gap: 0.6rem;
+        }
+        .sec-sep:first-of-type { margin-top: 0; }
+        .sec-sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+        .fg { display: grid; gap: 0.9rem; }
+        .fg-3 { grid-template-columns: repeat(3, 1fr); }
+        .fg-2 { grid-template-columns: repeat(2, 1fr); }
+        .fg-4 { grid-template-columns: repeat(4, 1fr); }
+
+        .fld label {
+            display: block; font-size: 0.68rem; font-weight: 600;
+            color: var(--muted2); margin-bottom: 0.3rem; letter-spacing: 0.2px;
+        }
+        .fld input, .fld select {
+            width: 100%; background: #0d1220; border: 1px solid var(--border);
+            border-radius: 8px; color: var(--text); padding: 0.55rem 0.8rem;
+            font-size: 0.875rem; font-family: var(--font); outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s; appearance: none;
+        }
+        .fld input:focus, .fld select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .fld input.err { border-color: var(--red); }
+        .fld .hint { font-size: 0.62rem; color: var(--muted); margin-top: 0.2rem; font-family: var(--mono); }
+        .fld .emsg { font-size: 0.62rem; color: var(--red); margin-top: 0.2rem; display: none; }
+        .fld input.err ~ .emsg { display: block; }
+
+        .run-btn {
+            width: 100%; margin-top: 1.4rem; padding: 0.85rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border: none; border-radius: 10px; color: white;
+            font-size: 0.95rem; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+            font-family: var(--font); letter-spacing: 0.3px;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+        .run-btn:hover { opacity: 0.9; }
+        .run-btn:active { transform: scale(0.99); }
+        .run-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .spin {
+            width: 17px; height: 17px; border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white; border-radius: 50%;
+            animation: rot 0.7s linear infinite; display: none;
+        }
+        @keyframes rot { to { transform: rotate(360deg); } }
+
+        /* Results */
+        .verdict-box {
+            border-radius: 10px; padding: 1.25rem; text-align: center;
+            margin-bottom: 1.2rem; border: 1px solid var(--border);
+            background: var(--surface2); transition: all 0.4s;
+            min-height: 115px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 0.15rem;
+        }
+        .verdict-box.approved { border-color: var(--green); background: var(--green-bg); }
+        .verdict-box.rejected { border-color: var(--red); background: var(--red-bg); }
+        .vl { font-size: 0.62rem; font-family: var(--mono); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+        .vm { font-family: 'Playfair Display', serif; font-size: 1.85rem; color: var(--muted); }
+        .verdict-box.approved .vm { color: var(--green); }
+        .verdict-box.rejected .vm { color: var(--red); }
+        .vs { font-size: 0.75rem; color: var(--muted); font-family: var(--mono); }
+        .vs strong { color: var(--text); }
+
+        .mrow {
+            background: var(--surface2); border-radius: 10px;
+            padding: 0.9rem 1rem; border: 1px solid var(--border);
+            margin-bottom: 0.75rem;
+        }
+        .mrow:last-child { margin-bottom: 0; }
+        .mtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.55rem; }
+        .mname { display: flex; align-items: center; gap: 0.55rem; font-size: 0.85rem; font-weight: 600; }
+        .mtag {
+            width: 24px; height: 24px; border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.62rem; font-weight: 800; font-family: var(--mono);
+        }
+        .mtag.lr { background: rgba(59,130,246,0.15); color: var(--accent); }
+        .mtag.rf { background: rgba(139,92,246,0.15); color: var(--accent2); }
+        .dchip {
+            padding: 0.18rem 0.6rem; border-radius: 20px;
+            font-size: 0.67rem; font-weight: 700; font-family: var(--mono);
+            border: 1px solid var(--border); color: var(--muted); background: var(--surface);
+        }
+        .dchip.approved { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+        .dchip.rejected { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+        .btrack { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 0.35rem; }
+        .bfill { height: 100%; border-radius: 3px; width: 0%; transition: width 1.2s cubic-bezier(0.34,1.56,0.64,1); background: var(--muted); }
+        .bfill.approved { background: linear-gradient(90deg, #059669, #10b981); }
+        .bfill.rejected { background: linear-gradient(90deg, #be123c, #f43f5e); }
+        .plabel { font-size: 0.68rem; color: var(--muted); text-align: right; font-family: var(--mono); }
+        .plabel strong { color: var(--text); }
+
+        /* ML Tabs */
+        .tabs { display: flex; gap: 0; margin-bottom: 1.2rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+        .tbtn {
+            padding: 0.4rem 0.75rem; border: none; background: none;
+            color: var(--muted); font-family: var(--mono);
+            font-size: 0.65rem; font-weight: 600; cursor: pointer;
+            border-bottom: 2px solid transparent; margin-bottom: -1px;
+            transition: color 0.2s, border-color 0.2s; letter-spacing: 0.3px;
+        }
+        .tbtn.active { color: var(--accent); border-color: var(--accent); }
+        .tbtn:hover:not(.active) { color: var(--text); }
+        .tpanel { display: none; }
+        .tpanel.active { display: block; }
+
+        .ctitle {
+            font-size: 0.9rem; font-weight: 700; color: var(--text);
+            margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.5rem;
+        }
+        .ctag {
+            font-size: 0.58rem; padding: 0.1rem 0.4rem; border-radius: 4px;
+            font-family: var(--mono); font-weight: 700;
+            background: rgba(59,130,246,0.15); color: var(--accent);
+        }
+        .cdesc { font-size: 0.78rem; line-height: 1.65; color: var(--muted2); margin-bottom: 0.75rem; }
+        .cbox {
+            background: var(--surface2); border-left: 2px solid var(--accent);
+            padding: 0.6rem 0.8rem; border-radius: 0 6px 6px 0;
+            font-size: 0.73rem; line-height: 1.55; color: var(--muted2);
+            margin-bottom: 0.65rem;
+        }
+        .cbox strong { color: var(--accent); }
+        .ccode {
+            background: #070b14; border: 1px solid var(--border);
+            border-radius: 8px; padding: 0.75rem 0.9rem;
+            font-family: var(--mono); font-size: 0.68rem;
+            color: #7dd3fc; line-height: 1.65;
+            overflow-x: auto; margin-bottom: 0.6rem;
+            white-space: pre;
+        }
+        .kw { color: #c084fc; } .fn { color: #86efac; } .st { color: #fde68a; }
+        .cm { color: #4b5563; font-style: italic; } .num { color: #fb923c; }
+        .stats { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
+        .stat {
+            flex: 1; min-width: 72px; background: var(--surface2);
+            border: 1px solid var(--border); border-radius: 8px;
+            padding: 0.55rem; text-align: center;
+        }
+        .stat .sv { font-family: var(--mono); font-size: 0.95rem; font-weight: 700; color: var(--accent); }
+        .stat .sl { font-size: 0.6rem; color: var(--muted); margin-top: 0.1rem; }
+
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+        @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+        .ani { animation: fadeUp 0.35s ease forwards; }
+
+        @media(max-width:960px){
+            .wrapper { grid-template-columns: 1fr; }
+            .form-card,.results-card,.ml-card { grid-column:1; grid-row:auto; }
+            .fg-4 { grid-template-columns: repeat(2,1fr); }
+        }
+        @media(max-width:560px){
+            .fg-3,.fg-2 { grid-template-columns: 1fr 1fr; }
+            .fg-4 { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="logo">
-            <div class="logo-icon"></div>
-            <span>FinPredict AI</span>
+
+<nav>
+    <div class="logo"><div class="logo-dot"></div>LoanSense AI</div>
+    <div class="nav-right">
+        <span class="chip green">● Online</span>
+        <span class="chip blue">LR · RF Active</span>
+    </div>
+</nav>
+
+<div class="wrapper">
+
+<!-- ══ FORM ══ -->
+<div class="card form-card">
+    <div class="card-label"><span>//</span> Applicant Profile</div>
+
+    <form id="loanForm" novalidate>
+        <div class="sec-sep">Personal Info</div>
+        <div class="fg fg-3">
+            <div class="fld">
+                <label>Gender</label>
+                <select name="Gender"><option value="Male">Male</option><option value="Female">Female</option></select>
+            </div>
+            <div class="fld">
+                <label>Marital Status</label>
+                <select name="Married"><option value="Yes">Married</option><option value="No">Single</option></select>
+            </div>
+            <div class="fld">
+                <label>Dependents</label>
+                <select name="Dependents">
+                    <option value="0">0</option><option value="1">1</option>
+                    <option value="2">2</option><option value="3+">3+</option>
+                </select>
+            </div>
         </div>
-        <div class="nav-links">
-            <span class="badge status-badge">● Systems Online</span>
-            <span class="badge accuracy-badge">LR: 81% | RF: 84%</span>
+
+        <div class="sec-sep">Background</div>
+        <div class="fg fg-3">
+            <div class="fld">
+                <label>Education</label>
+                <select name="Education"><option value="Graduate">Graduate</option><option value="Not Graduate">Not Graduate</option></select>
+            </div>
+            <div class="fld">
+                <label>Employment Type</label>
+                <select name="Self_Employed"><option value="No">Salaried</option><option value="Yes">Self-Employed</option></select>
+            </div>
+            <div class="fld">
+                <label>Property Area</label>
+                <select name="Property_Area">
+                    <option value="Urban">Urban</option>
+                    <option value="Semiurban">Semi-Urban</option>
+                    <option value="Rural">Rural</option>
+                </select>
+            </div>
         </div>
-    </nav>
 
-    <div class="app-container">
-        <!-- Form Section -->
-        <form id="loanForm" class="left-panel">
-            <div class="card form-card">
-                <div class="card-header">
-                    <h2>Applicant Profile</h2>
-                    <p class="subtitle">Enter financial data for instant AI evaluation</p>
-                </div>
-                
-                <div class="compact-grid">
-                    <!-- Row 1 -->
-                    <div class="input-group">
-                        <label>Gender</label>
-                        <select name="Gender">
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label>Marital Status</label>
-                        <select name="Married">
-                            <option value="Yes">Married</option>
-                            <option value="No">Single</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label>Dependents</label>
-                        <select name="Dependents">
-                            <option value="0">0</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3+">3+</option>
-                        </select>
-                    </div>
-
-                    <!-- Row 2 -->
-                    <div class="input-group">
-                        <label>Education</label>
-                        <select name="Education">
-                            <option value="Graduate">Graduate</option>
-                            <option value="Not Graduate">Not Graduate</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label>Employment</label>
-                        <select name="Self_Employed">
-                            <option value="No">Salaried</option>
-                            <option value="Yes">Self Employed</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label>Credit History</label>
-                        <select name="Credit_History">
-                            <option value="1.0">Good (1.0)</option>
-                            <option value="0.0">Bad (0.0)</option>
-                        </select>
-                    </div>
-
-                    <!-- Row 3 -->
-                    <div class="input-group">
-                        <label>App. Income (₹)</label>
-                        <input type="number" name="ApplicantIncome" value="50000">
-                    </div>
-                    <div class="input-group">
-                        <label>Co-App. Income (₹)</label>
-                        <input type="number" name="CoapplicantIncome" value="0">
-                    </div>
-                    <div class="input-group">
-                        <label>Property Area</label>
-                        <select name="Property_Area">
-                            <option value="Urban">Urban</option>
-                            <option value="Semiurban">Semi-Urban</option>
-                            <option value="Rural">Rural</option>
-                        </select>
-                    </div>
-
-                    <!-- Row 4 -->
-                    <div class="input-group">
-                        <label>Loan Amount (k₹)</label>
-                        <input type="number" name="LoanAmount" value="1500">
-                    </div>
-                    <div class="input-group">
-                        <label>Loan Term (Days)</label>
-                        <input type="number" name="Loan_Amount_Term" value="360">
-                    </div>
-                    <div class="input-group action-group">
-                        <button type="submit" class="submit-btn" id="submitBtn">
-                            <span class="btn-text">Run Evaluation</span>
-                            <div class="loader" id="btnLoader" style="display: none;"></div>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Tips Section to fill space -->
-                <div class="tips-box">
-                    <h3>💡 Pro Tips to Increase Approval Odds</h3>
-                    <ul>
-                        <li><strong>Credit History:</strong> Maintaining a "Good (1.0)" credit history is the strongest predictor of approval.</li>
-                        <li><strong>Income Ratio:</strong> Ensure your loan amount is proportionate to your combined applicant and co-applicant income.</li>
-                        <li><strong>Loan Term:</strong> Opting for standard terms (like 360 days) often yields higher approval rates from our Random Forest model.</li>
-                    </ul>
-                </div>
+        <div class="sec-sep">Financial Details</div>
+        <div class="fg fg-2">
+            <div class="fld">
+                <label>Applicant Monthly Income (₹)</label>
+                <input type="number" name="ApplicantIncome" id="appInc" value="50000" min="0">
+                <div class="emsg">Must be 0 or more</div>
             </div>
-        </form>
-
-        <!-- Right Section: Results & Info -->
-        <div class="right-panel">
-            
-            <div class="card results-card" id="resultsCard">
-                <div class="card-header">
-                    <h2>AI Verdict</h2>
-                </div>
-                
-                <!-- Overall Consensus -->
-                <div class="overall-verdict" id="overallVerdict" style="display: none;">
-                    <span class="overall-label">Final Decision</span>
-                    <h3 class="overall-decision" id="overallDecisionText">--</h3>
-                    <p class="overall-subtext">Consensus Confidence: <span id="overallConfidenceText">--</span></p>
-                </div>
-                
-                <div class="model-result" id="lrResult">
-                    <div class="model-header">
-                        <div class="title-group">
-                            <span class="icon">L</span>
-                            <h3>Logistic Regression</h3>
-                        </div>
-                        <span class="decision badge">Pending</span>
-                    </div>
-                    <div class="progress-bar-container">
-                        <div class="progress-bar" style="width: 0%"></div>
-                    </div>
-                    <p class="prob-text">Probability: <span class="val">--%</span></p>
-                </div>
-
-                <div class="model-result" id="rfResult">
-                    <div class="model-header">
-                        <div class="title-group">
-                            <span class="icon">R</span>
-                            <h3>Random Forest</h3>
-                        </div>
-                        <span class="decision badge">Pending</span>
-                    </div>
-                    <div class="progress-bar-container">
-                        <div class="progress-bar" style="width: 0%"></div>
-                    </div>
-                    <p class="prob-text">Probability: <span class="val">--%</span></p>
-                </div>
+            <div class="fld">
+                <label>Co-Applicant Monthly Income (₹)</label>
+                <input type="number" name="CoapplicantIncome" id="coInc" value="0" min="0">
+                <div class="emsg">Must be 0 or more</div>
             </div>
+        </div>
 
-            <div class="card tutorial-card">
-                <div class="card-header">
-                    <h2>How It Works</h2>
-                </div>
-                <div class="tutorial-item">
-                    <span class="mini-icon">⚡</span>
-                    <p><strong>Logistic Regression:</strong> Fast, linear statistical analysis based on weighted risk factors.</p>
-                </div>
-                <div class="tutorial-item">
-                    <span class="mini-icon">🌳</span>
-                    <p><strong>Random Forest:</strong> Complex non-linear pattern matching using hundreds of decision trees.</p>
-                </div>
+        <div class="sec-sep">Loan Details</div>
+        <div class="fg fg-4">
+            <div class="fld">
+                <label>Loan Amount (₹ thousands)</label>
+                <input type="number" name="LoanAmount" id="loanAmt" value="150" min="1">
+                <div class="hint">₹150 → ₹1,50,000</div>
+                <div class="emsg">Must be greater than 0</div>
             </div>
-            
+            <div class="fld">
+                <label>Loan Term (Months)</label>
+                <input type="number" name="Loan_Amount_Term" id="loanTerm" value="360" min="1" max="480">
+                <div class="hint">360 months = 30 years</div>
+                <div class="emsg">Enter 1–480 months</div>
+            </div>
+            <div class="fld">
+                <label>Credit History</label>
+                <select name="Credit_History">
+                    <option value="1.0">Good ✓</option>
+                    <option value="0.0">Bad ✗</option>
+                </select>
+                <div class="hint">Strongest predictor</div>
+            </div>
+            <div class="fld">
+                <label>Debt-to-Income Ratio</label>
+                <input type="text" id="dtiDisp" readonly placeholder="Auto-calc" style="cursor:default;color:var(--muted2);">
+                <div class="hint">Loan ÷ Monthly Income</div>
+            </div>
+        </div>
+
+        <button type="submit" class="run-btn" id="runBtn">
+            <span id="btnTxt">Run ML Evaluation</span>
+            <div class="spin" id="spin"></div>
+        </button>
+    </form>
+</div>
+
+<!-- ══ RESULTS ══ -->
+<div class="card results-card">
+    <div class="card-label"><span>//</span> AI Verdict</div>
+
+    <div class="verdict-box" id="vbox">
+        <div class="vl">Awaiting Input</div>
+        <div class="vm" id="vm">— — —</div>
+        <div class="vs" id="vs">Submit profile to run evaluation</div>
+    </div>
+
+    <div class="mrow">
+        <div class="mtop">
+            <div class="mname"><span class="mtag lr">LR</span>Logistic Regression</div>
+            <span class="dchip" id="lrChip">Pending</span>
+        </div>
+        <div class="btrack"><div class="bfill" id="lrBar"></div></div>
+        <div class="plabel">Approval probability: <strong id="lrProb">--%</strong></div>
+    </div>
+
+    <div class="mrow">
+        <div class="mtop">
+            <div class="mname"><span class="mtag rf">RF</span>Random Forest</div>
+            <span class="dchip" id="rfChip">Pending</span>
+        </div>
+        <div class="btrack"><div class="bfill" id="rfBar"></div></div>
+        <div class="plabel">Approval probability: <strong id="rfProb">--%</strong></div>
+    </div>
+</div>
+
+<!-- ══ ML CONCEPTS ══ -->
+<div class="card ml-card">
+    <div class="card-label"><span>//</span> ML Concepts Used in This Project</div>
+
+    <div class="tabs">
+        <button class="tbtn active" data-tab="lr">Logistic Regression</button>
+        <button class="tbtn" data-tab="rf">Random Forest</button>
+        <button class="tbtn" data-tab="pre">Preprocessing</button>
+        <button class="tbtn" data-tab="eval">Evaluation</button>
+    </div>
+
+    <div class="tpanel active" id="tab-lr">
+        <div class="ctitle">Logistic Regression <span class="ctag">CLASSIFICATION</span></div>
+        <div class="cdesc">A supervised learning algorithm for binary classification — predicting one of two outcomes (Approved / Rejected). It uses the <strong>Sigmoid function</strong> to output a probability between 0 and 1, then classifies at a 0.5 threshold. Despite the name "regression", it is used purely for classification here.</div>
+        <div class="cbox"><strong>How you used it:</strong> The model learned weights for each feature (income, credit history, loan amount, etc.) from historical loan data. When you submit the form, scaled inputs pass through <code>lr_model.predict_proba()</code>, which returns the blue bar's approval probability.</div>
+        <div class="ccode"><span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LogisticRegression
+
+<span class="cm"># Train on 80% of the 614-row dataset</span>
+lr_model = <span class="fn">LogisticRegression</span>(random_state=<span class="num">42</span>)
+lr_model.<span class="fn">fit</span>(X_train_scaled, y_train)
+
+<span class="cm"># Probability of approval (class index 1)</span>
+lr_prob = lr_model.<span class="fn">predict_proba</span>(df_scaled)[<span class="num">0</span>][<span class="num">1</span>]</div>
+        <div class="stats">
+            <div class="stat"><div class="sv">81%</div><div class="sl">Accuracy</div></div>
+            <div class="stat"><div class="sv">0.5</div><div class="sl">Threshold</div></div>
+            <div class="stat"><div class="sv">σ(z)</div><div class="sl">Sigmoid</div></div>
+            <div class="stat"><div class="sv">11</div><div class="sl">Features</div></div>
         </div>
     </div>
 
-    <script src="/static/js/main.js"></script>
+    <div class="tpanel" id="tab-rf">
+        <div class="ctitle">Random Forest <span class="ctag">ENSEMBLE</span></div>
+        <div class="cdesc">An ensemble method that builds <strong>100 Decision Trees</strong> and takes a majority vote. Each tree trains on a random data subset (bagging) and random feature subset — this diversity reduces overfitting dramatically compared to a single decision tree.</div>
+        <div class="cbox"><strong>How you used it:</strong> Your RF uses 100 trees (<code>n_estimators=100</code>). Each tree independently votes Approved or Rejected, and the majority wins. The final probability is the fraction of trees voting Approved — shown in the purple bar.</div>
+        <div class="ccode"><span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> RandomForestClassifier
+
+rf_model = <span class="fn">RandomForestClassifier</span>(
+    n_estimators=<span class="num">100</span>,   <span class="cm"># 100 decision trees</span>
+    random_state=<span class="num">42</span>
+)
+rf_model.<span class="fn">fit</span>(X_train_scaled, y_train)
+
+<span class="cm"># Fraction of 100 trees voting "Approved"</span>
+rf_prob = rf_model.<span class="fn">predict_proba</span>(df_scaled)[<span class="num">0</span>][<span class="num">1</span>]</div>
+        <div class="stats">
+            <div class="stat"><div class="sv">84%</div><div class="sl">Accuracy</div></div>
+            <div class="stat"><div class="sv">100</div><div class="sl">Trees</div></div>
+            <div class="stat"><div class="sv">Bagging</div><div class="sl">Method</div></div>
+            <div class="stat"><div class="sv">Low</div><div class="sl">Overfitting</div></div>
+        </div>
+    </div>
+
+    <div class="tpanel" id="tab-pre">
+        <div class="ctitle">Data Preprocessing <span class="ctag">PIPELINE</span></div>
+        <div class="cdesc">Raw data is never model-ready. Your project applies three essential steps: handling <strong>missing values</strong>, <strong>encoding categorical variables</strong> (text → numbers), and <strong>feature scaling</strong> (normalizing magnitudes).</div>
+        <div class="cbox"><strong>Label Encoding:</strong> Text categories like Male/Female and Rural/Urban are converted to integers, since ML models require numeric inputs.<br><br><strong>StandardScaler:</strong> Income (₹50,000) and Loan Amount (150) are on very different scales. Scaling ensures neither dominates the model unfairly. Formula: (x − mean) / std.</div>
+        <div class="ccode"><span class="cm"># Missing values — mode for categories, median for numbers</span>
+data[<span class="st">'LoanAmount'</span>].<span class="fn">fillna</span>(data[<span class="st">'LoanAmount'</span>].<span class="fn">median</span>())
+data[<span class="st">'Gender'</span>].<span class="fn">fillna</span>(data[<span class="st">'Gender'</span>].<span class="fn">mode</span>()[<span class="num">0</span>])
+
+<span class="cm"># Label Encoding: Male→1, Female→0 (alphabetical)</span>
+le = <span class="fn">LabelEncoder</span>()
+data[<span class="st">'Gender'</span>] = le.<span class="fn">fit_transform</span>(data[<span class="st">'Gender'</span>])
+
+<span class="cm"># StandardScaler: Z-score normalization</span>
+scaler = <span class="fn">StandardScaler</span>()
+X_train_scaled = scaler.<span class="fn">fit_transform</span>(X_train)</div>
+        <div class="stats">
+            <div class="stat"><div class="sv">Mode</div><div class="sl">Cat impute</div></div>
+            <div class="stat"><div class="sv">Median</div><div class="sl">Num impute</div></div>
+            <div class="stat"><div class="sv">LabelEnc</div><div class="sl">Encoding</div></div>
+            <div class="stat"><div class="sv">Z-score</div><div class="sl">Scaling</div></div>
+        </div>
+    </div>
+
+    <div class="tpanel" id="tab-eval">
+        <div class="ctitle">Model Evaluation <span class="ctag">VALIDATION</span></div>
+        <div class="cdesc">Good ML practice separates data into training and test sets so the model is evaluated on data it has never seen — simulating real-world performance. Your project also uses <strong>probability outputs</strong> rather than hard labels, making predictions more interpretable.</div>
+        <div class="cbox"><strong>Train-Test Split (80/20):</strong> 80% of the 614 rows train the model; 20% evaluate it. This prevents overfitting — where the model memorizes training data but fails on new applicants.<br><br><strong>predict_proba:</strong> Returns a probability (e.g., 72%) rather than just "Approved". This powers the animated progress bars and lets you see model confidence.</div>
+        <div class="ccode"><span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> train_test_split
+
+<span class="cm"># 614 rows → 491 train, 123 test</span>
+X_train, X_test, y_train, y_test = <span class="fn">train_test_split</span>(
+    X, y, test_size=<span class="num">0.2</span>, random_state=<span class="num">42</span>
+)
+
+<span class="cm"># Evaluate accuracy on held-out test set</span>
+<span class="cm"># LR → ~81%,  RF → ~84%</span>
+accuracy = model.<span class="fn">score</span>(X_test_scaled, y_test)</div>
+        <div class="stats">
+            <div class="stat"><div class="sv">80/20</div><div class="sl">Split</div></div>
+            <div class="stat"><div class="sv">614</div><div class="sl">Total rows</div></div>
+            <div class="stat"><div class="sv">Prob</div><div class="sl">Output type</div></div>
+            <div class="stat"><div class="sv">42</div><div class="sl">Random seed</div></div>
+        </div>
+    </div>
+
+</div>
+
+</div><!-- wrapper -->
+
+<script>
+// Tab switching
+document.querySelectorAll('.tbtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tpanel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+});
+
+// DTI auto-calc
+function calcDTI() {
+    const ai = parseFloat(document.getElementById('appInc').value) || 0;
+    const ci = parseFloat(document.getElementById('coInc').value) || 0;
+    const la = parseFloat(document.getElementById('loanAmt').value) || 0;
+    const total = ai + ci;
+    document.getElementById('dtiDisp').value = total > 0
+        ? ((la / total) * 100).toFixed(1) + '%'
+        : '—';
+}
+['appInc','coInc','loanAmt'].forEach(id => document.getElementById(id).addEventListener('input', calcDTI));
+calcDTI();
+
+// Validation
+function validate() {
+    const rules = [
+        { id: 'appInc',   ok: v => v >= 0,          msg: 'Must be 0 or more' },
+        { id: 'coInc',    ok: v => v >= 0,           msg: 'Must be 0 or more' },
+        { id: 'loanAmt',  ok: v => v > 0,            msg: 'Must be greater than 0' },
+        { id: 'loanTerm', ok: v => v >= 1 && v <= 480, msg: 'Enter 1–480 months' },
+    ];
+    let valid = true;
+    rules.forEach(({ id, ok }) => {
+        const el = document.getElementById(id);
+        const v = parseFloat(el.value);
+        if (isNaN(v) || !ok(v)) { el.classList.add('err'); valid = false; }
+        else el.classList.remove('err');
+    });
+    return valid;
+}
+
+// Submit
+document.getElementById('loanForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    const btn = document.getElementById('runBtn');
+    const txt = document.getElementById('btnTxt');
+    const sp  = document.getElementById('spin');
+    btn.disabled = true; txt.textContent = 'Analysing…'; sp.style.display = 'block';
+
+    const body = Object.fromEntries(new FormData(e.target).entries());
+
+    try {
+        const res = await fetch('/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (data.error) showErr(data.error);
+        else showResults(data);
+    } catch (err) {
+        showErr('Could not reach the server. Is Flask running on port 5000?');
+        console.error(err);
+    } finally {
+        btn.disabled = false; txt.textContent = 'Run ML Evaluation'; sp.style.display = 'none';
+    }
+});
+
+function showErr(msg) {
+    const vb = document.getElementById('vbox');
+    vb.className = 'verdict-box rejected ani';
+    document.getElementById('vm').textContent = 'Error';
+    document.getElementById('vs').innerHTML = msg;
+}
+
+function showResults(data) {
+    const lr = data.logistic_regression;
+    const rf = data.random_forest;
+
+    const avgProb = (lr.approval_probability + rf.approval_probability) / 2;
+    const bothApproved = lr.decision === 'Approved' && rf.decision === 'Approved';
+    const bothRejected = lr.decision === 'Rejected' && rf.decision === 'Rejected';
+
+    const vb = document.getElementById('vbox');
+    vb.className = 'verdict-box ani';
+
+    let verdictText, cls;
+    if (bothApproved) {
+        cls = 'approved'; verdictText = '✓ Approved';
+    } else if (bothRejected) {
+        cls = 'rejected'; verdictText = '✗ Rejected';
+    } else {
+        cls = avgProb >= 50 ? 'approved' : 'rejected';
+        verdictText = avgProb >= 50 ? '~ Likely Approved' : '~ Likely Rejected';
+    }
+
+    vb.classList.add(cls);
+    document.getElementById('vm').textContent = verdictText;
+
+    const agree = bothApproved || bothRejected;
+    document.getElementById('vs').innerHTML =
+        'Confidence: <strong>' + avgProb.toFixed(1) + '%</strong>' +
+        (agree ? ' — both models agree' : ' — models split, use caution');
+
+    setModel('lr', lr.approval_probability, lr.decision);
+    setModel('rf', rf.approval_probability, rf.decision);
+}
+
+function setModel(p, prob, decision) {
+    const chip = document.getElementById(p + 'Chip');
+    const bar  = document.getElementById(p + 'Bar');
+    const lbl  = document.getElementById(p + 'Prob');
+    const ok   = decision === 'Approved';
+
+    chip.textContent = decision;
+    chip.className = 'dchip ' + (ok ? 'approved' : 'rejected');
+
+    setTimeout(() => {
+        bar.style.width = prob + '%';
+        bar.className = 'bfill ' + (ok ? 'approved' : 'rejected');
+    }, 80);
+
+    countUp(lbl, 0, prob, 1100);
+}
+
+function countUp(el, from, to, ms) {
+    let t0 = null;
+    const step = ts => {
+        if (!t0) t0 = ts;
+        const p = Math.min((ts - t0) / ms, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        el.textContent = (from + ease * (to - from)).toFixed(1) + '%';
+        if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+}
+</script>
 </body>
 </html>
